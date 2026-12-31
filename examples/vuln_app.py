@@ -1,4 +1,4 @@
-from flask import Flask, request
+from flask import Flask, request, redirect
 app = Flask(__name__)
 
 @app.route("/")
@@ -7,7 +7,7 @@ def home():
     <h1>Test Shop</h1>
     <a href="/search?q=phone">Search</a><br>
     <a href="/product?id=1">Product 1</a><br>
-    <a href="/user?id=1">User 1</a><br><a href="/comment">Comment</a><br><a href="/dashboard?id=1">Dashboard</a>
+    <a href="/user?id=1">User 1</a><br><a href="/comment">Comment</a><br><a href="/dashboard?id=1">Dashboard</a><br><a href="/redirect?next=%2Fdashboard%3Fid%3D1">Continue</a>
     '''
 
 @app.route("/search")
@@ -54,6 +54,11 @@ def dashboard():
     uid = request.args.get("id", "1")
     data = {"1": "Alice private balance $500", "2": "Bob private balance $9000", "3": "Admin private balance $99999"}
     return data.get(uid, "not found")
+
+
+@app.route("/redirect")
+def redir():
+    return redirect(request.args.get("next","/"))
 
 if __name__ == "__main__":
     app.run(host="127.0.0.1", port=5000)

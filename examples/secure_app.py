@@ -1,4 +1,4 @@
-from flask import Flask, request, make_response
+from flask import Flask, request, make_response, redirect
 from markupsafe import escape
 app = Flask(__name__)
 def secure(resp):
@@ -9,7 +9,7 @@ def secure(resp):
     return r
 @app.route("/")
 def home():
-    return secure('<h1>Test Shop</h1><a href="/search?q=phone">Search</a><br><a href="/product?id=1">Product 1</a><br><a href="/user?id=1">User 1</a><br><a href="/comment">Comment</a><br><a href="/dashboard?id=1">Dashboard</a>')
+    return secure('<h1>Test Shop</h1><a href="/search?q=phone">Search</a><br><a href="/product?id=1">Product 1</a><br><a href="/user?id=1">User 1</a><br><a href="/comment">Comment</a><br><a href="/dashboard?id=1">Dashboard</a><br><a href="/redirect?next=%2Fdashboard%3Fid%3D1">Continue</a>')
 @app.route("/search")
 def search():
     return secure(f"<h2>Results for: {escape(request.args.get('q',''))}</h2>")
@@ -38,5 +38,13 @@ def comment():
     if request.method == "POST":
         return secure(f"<h2>Thanks {escape(request.form.get('name',''))}</h2><p>{escape(request.form.get('message',''))}</p>")
     return secure('<form method="POST" action="/comment"><input name="name" value="test"><input name="message" value="hello"><input type="submit"></form>')
+
+@app.route("/redirect")
+def redir():
+    nxt = request.args.get("next","/")
+    if not nxt.startswith("/") or nxt.startswith("//"):
+        nxt = "/"
+    return redirect(nxt)
+
 if __name__ == "__main__":
     app.run(host="127.0.0.1", port=5001)

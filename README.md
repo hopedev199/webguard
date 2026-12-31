@@ -19,11 +19,14 @@ Vulnerable example app:
           http://127.0.0.1:5000/product?id=1%27
     [HIGH] Possible Reflected XSS in ?q=
           http://127.0.0.1:5000/search?q=phone
-    [+] Done. Visited 6 pages, 14 findings
+    [HIGH] Possible Open Redirect in ?next=
+          http://127.0.0.1:5000/redirect?next=https%3A%2F%2Fevil.example.com%2F
+          Location: https://evil.example.com/
+    [+] Done. Visited 7 pages, 15 findings
 
 Secure example app:
     [*] Scanning http://127.0.0.1:5001
-    [+] Done. Visited 6 pages, 0 findings
+    [+] Done. Visited 7 pages, 0 findings
 
 If webguard helps you, please star the repo.
 
@@ -32,6 +35,7 @@ If webguard helps you, please star the repo.
 - Reflected XSS (GET and POST form)
 - Error-based SQL injection (GET and POST form)
 - IDOR check on numeric IDs, with sensitive-data filter
+- Open redirect check on redirect parameters (next, url, return, etc.)
 - Exposed files: /.env, /.git/config, /backup.zip
 - Missing security headers, deduplicated
 - Authenticated scanning with --cookie
@@ -51,7 +55,7 @@ If webguard helps you, please star the repo.
     pip install flask
     python3 examples/vuln_app.py &
     python3 webguard.py http://127.0.0.1:5000 --cookie "session=alice123"
-Expected: 14 findings, 11 HIGH including IDOR, XSS, SQLi, exposed .env
+Expected: 15 findings, 12 HIGH including IDOR, XSS, SQLi, open redirect, exposed .env
 
     python3 examples/secure_app.py &
     python3 webguard.py http://127.0.0.1:5001 --cookie "session=alice123"

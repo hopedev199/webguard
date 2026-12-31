@@ -12,7 +12,10 @@ target = args.target.rstrip("/")
 session = requests.Session()
 session.headers.update({"User-Agent": "MyScanner/4.0 (authorized testing)"})
 if args.cookie:
-    session.headers.update({"Cookie": args.cookie})
+    for part in args.cookie.split(";"):
+        if "=" in part:
+            k, v = part.split("=", 1)
+            session.cookies.set(k.strip(), v.strip(), domain=urlparse(target).hostname)
 visited, to_visit, findings = set(), [target], []
 seen_headers = set()
 
@@ -62,6 +65,17 @@ def test_params(url):
             if any(e in r.text.lower() for e in ["sql syntax", "mysql", "ora-", "postgresql", "sqlite"]):
                 report("HIGH", f"Possible SQL Injection in ?{param}=", u, "Database error returned")
         except Exception: pass
+
+        # Open redirect - only redirect-like params
+        if param.lower() in ["next","url","redirect","return","continue","goto","dest","destination","returnurl","return_url"]:
+            try:
+                evil = "https://evil.example.com/"
+                u = make_url(parsed, qs, param, evil)
+                r = session.get(u, timeout=8, allow_redirects=False)
+                loc = r.headers.get("Location","")
+                if r.status_code in [301,302,303,307,308] and loc.startswith(evil):
+                    report("HIGH", f"Possible Open Redirect in ?{param}=", u, f"Location: {loc}")
+            except Exception: pass
 
         # IDOR - only for numeric id-like params
         if original.isdigit() and param.lower() in ["id", "user_id", "uid", "account", "order"]:
