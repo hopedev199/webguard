@@ -1,7 +1,31 @@
 # webguard
 
 Lightweight web vulnerability scanner for authorized testing, built for Termux and Linux.
-Sister tool to apiguard: https://github.com/hopedev199/apiguard
+Sister tools: apiguard https://github.com/hopedev199/apiguard and sec7 https://github.com/hopedev199/sec7
+
+
+## Demo output
+
+Vulnerable example app:
+    [*] Scanning http://127.0.0.1:5000
+    [HIGH] Exposed file: /.env
+          http://127.0.0.1:5000/.env
+    [HIGH] Possible IDOR in ?id=
+          http://127.0.0.1:5000/dashboard?id=2
+          id=1: 'Alice private balance $500' | id=2: 'Bob private balance $9000'
+    [HIGH] Possible XSS in form field 'name'
+          http://127.0.0.1:5000/comment
+    [HIGH] Possible SQL Injection in ?id=
+          http://127.0.0.1:5000/product?id=1%27
+    [HIGH] Possible Reflected XSS in ?q=
+          http://127.0.0.1:5000/search?q=phone
+    [+] Done. Visited 6 pages, 14 findings
+
+Secure example app:
+    [*] Scanning http://127.0.0.1:5001
+    [+] Done. Visited 6 pages, 0 findings
+
+If webguard helps you, please star the repo.
 
 ## Features
 - Crawler for links and forms
