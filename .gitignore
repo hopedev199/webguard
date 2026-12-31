@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+report.json
+myreport.json
+vuln.json
+secure.json
+*.log
