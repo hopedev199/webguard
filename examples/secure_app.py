@@ -1,11 +1,15 @@
 from flask import Flask, request, make_response, redirect
 from markupsafe import escape
 app = Flask(__name__)
+CSRF_TOKEN = "demo-csrf-token-change-me"
 def secure(resp):
     r = make_response(resp)
     r.headers["Content-Security-Policy"] = "default-src 'self'"
     r.headers["X-Frame-Options"] = "DENY"
     r.headers["Strict-Transport-Security"] = "max-age=31536000"
+    r.headers["X-Content-Type-Options"] = "nosniff"
+    r.headers["Referrer-Policy"] = "no-referrer"
+    r.headers["Permissions-Policy"] = "geolocation=(), microphone=(), camera=()"
     return r
 @app.route("/")
 def home():
@@ -36,8 +40,10 @@ def dashboard():
 @app.route("/comment", methods=["GET","POST"])
 def comment():
     if request.method == "POST":
+        if request.form.get("csrf_token") != CSRF_TOKEN:
+            return secure("Invalid CSRF token"), 403
         return secure(f"<h2>Thanks {escape(request.form.get('name',''))}</h2><p>{escape(request.form.get('message',''))}</p>")
-    return secure('<form method="POST" action="/comment"><input name="name" value="test"><input name="message" value="hello"><input type="submit"></form>')
+    return secure(f'<form method="POST" action="/comment"><input type="hidden" name="csrf_token" value="{CSRF_TOKEN}"><input name="name" value="test"><input name="message" value="hello"><input type="submit"></form>')
 
 @app.route("/redirect")
 def redir():
