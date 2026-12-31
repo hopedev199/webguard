@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "webguard"
+version = "1.1.0"
+description = "Lightweight web vulnerability scanner for authorized testing"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.8"
+authors = [{ name = "hopedev199" }]
+keywords = ["security", "scanner", "xss", "sqli", "idor", "pentest"]
+dependencies = ["requests", "beautifulsoup4"]
+
+[project.urls]
+Homepage = "https://github.com/hopedev199/webguard"
+
+[project.scripts]
+webguard = "webguard:main"
+
+[tool.setuptools]
+py-modules = ["webguard"]

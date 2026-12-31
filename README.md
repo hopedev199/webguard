@@ -42,6 +42,10 @@ If webguard helps you, please star the repo.
 - JSON report
 
 ## Install
+    pip install webguard
+    webguard https://example.com
+
+Or from source:
     git clone https://github.com/hopedev199/webguard.git
     cd webguard
     pip install -r requirements.txt
