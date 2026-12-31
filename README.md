@@ -38,8 +38,12 @@ If webguard helps you, please star the repo.
 - Open redirect check on redirect parameters (next, url, return, etc.)
 - Exposed files: /.env, /.git/config, /backup.zip
 - Missing security headers, deduplicated
-- Authenticated scanning with --cookie
-- JSON report
+- Authenticated scanning with --cookie or form login (--login-url/--login-user/--login-pass)
+- Cookie flags: Secure, HttpOnly, SameSite (values redacted in reports)
+- CSRF: POST forms without a token field
+- Verbose errors: stack traces / Tomcat / Jasper / SQL exceptions in 500s
+- Exposed Swagger/OpenAPI specs, with endpoint listing
+- JSON + HTML report
 
 ## Install
     pip install webguard
@@ -53,6 +57,8 @@ Or from source:
 ## Usage
     python3 webguard.py https://example.com
     python3 webguard.py http://127.0.0.1:5000 --cookie "session=alice123" -o report.json
+python3 webguard.py https://example.com --max-pages 10 --login-url https://example.com/login --login-user alice --login-pass '...' -o report.json
+# -k / --insecure skips TLS verification (test sites with bad certs only)
     python3 webguard.py --help
 
 ## Test it yourself
@@ -66,7 +72,7 @@ Expected: 15 findings, 12 HIGH including IDOR, XSS, SQLi, open redirect, exposed
 Expected: 0 findings
 
 ## Legal
-Only scan websites you own or have explicit permission to test, such as bug bounty programs in scope.
+Only scan websites you own or have explicit permission to test, such as bug bounty programs in scope. Form checks submit test payloads via GET and POST, so use a test account and expect state-changing forms to be exercised.
 
 ## License
 MIT
