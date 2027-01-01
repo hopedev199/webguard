@@ -270,7 +270,7 @@ def main():
             if fkey in seen_forms: continue
             seen_forms.add(fkey)
             print(f"    [FORM] {method.upper()} {action} inputs={list(inputs)}")
-            if method == "post" and not any(any(t in k.lower() for t in ["csrf","token","authenticity"]) for k in inputs):
+            if method == "post" and not any(any(t in k.lower() for t in ["csrf","token","authenticity","frm_state","form_key","_wpnonce","nonce","xsrf","__requestverificationtoken"]) for k in inputs):
                 report("MEDIUM", "POST form without CSRF token", action, f"fields={list(inputs)}")
             for field in inputs:
                 payload = '"><svg onload=alert(1)>xss7test9'
