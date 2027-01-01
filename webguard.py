@@ -1,3 +1,13 @@
+from urllib.parse import urlparse, parse_qsl, urlencode, urlunparse
+
+JUNK_PARAMS = {"locale", "lang", "language"}
+
+def clean_url(url):
+    p = urlparse(url)
+    query = [(k, v) for k, v in parse_qsl(p.query)
+             if k not in JUNK_PARAMS and not k.startswith("utm_")]
+    return urlunparse(p._replace(query=urlencode(query), fragment=""))
+
 def main():
     import requests, sys, json, argparse, urllib3; urllib3.disable_warnings()
     from urllib.parse import urljoin, urlparse, parse_qs, urlencode, urlunparse
@@ -286,8 +296,9 @@ def main():
     check_api(target)
 
     while to_visit and len(visited) < args.max_pages:
-        url = to_visit.pop(0)
+        url = clean_url(to_visit.pop(0))
         if url in visited: continue
+
         visited.add(url)
         try: r = session.get(url, timeout=8)
         except Exception as e: print(f"[!] {url} {e}"); continue
